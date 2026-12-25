@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slate</title>
+<meta name="claude:search" content="A lesson organizer for a private tutor. Add students, schedule lessons, mark them done or paid, and see who owes money. Styled like a ruled exercise book.">
+<style>
+:root{color-scheme:light;--bg:#eef3f8;--card:#fff;--ink:#17263d;--mute:#5a6a82;--line:#c5d3e4;--pen:#2347b5;--red:#c23b4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111a2a;--card:#19253a;--ink:#e6edf8;--mute:#9dadc7;--line:#33445f;--pen:#8aa8ff;--red:#ff8793}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111a2a;--card:#19253a;--ink:#e6edf8;--mute:#9dadc7;--line:#33445f;--pen:#8aa8ff;--red:#ff8793}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:42rem;margin:auto;padding:1rem 1rem 3rem 2rem;border-left:2px solid var(--red)}
+h1{font:600 2rem Georgia,serif;margin:.5rem 0}
+h2{font:600 1.1rem Georgia,serif;margin:1.5rem 0 .25rem}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.35rem .7rem}
+button{cursor:pointer}
+.go{background:var(--pen);color:var(--bg);border-color:var(--pen)}
+nav{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+nav [aria-pressed=true]{border-color:var(--pen);color:var(--pen);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--line)}
+.row small{display:block;color:var(--mute)}
+.acts{display:flex;gap:.3rem;flex-wrap:wrap}
+.owe{color:var(--red);font-weight:700}
+form{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1rem;display:grid;gap:.6rem}
+label{display:grid;font-size:.9rem;color:var(--mute)}
+input,select{width:100%;min-width:0}
+p.note{color:var(--mute)}
+:root{--bg:#f3f2fb;--card:#fff;--ink:#211d45;--mute:#6b678c;--line:#e3e1f3;--pen:#5b46d9;--red:#c92f5e;--soft:#ebe8fc}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141226;--card:#201d3a;--ink:#efedff;--mute:#a8a4cb;--line:#353157;--pen:#a697ff;--red:#ff84a8;--soft:#2d2853}}
+:root[data-theme=dark]{--bg:#141226;--card:#201d3a;--ink:#efedff;--mute:#a8a4cb;--line:#353157;--pen:#a697ff;--red:#ff84a8;--soft:#2d2853}
+main{max-width:30rem;border:0;padding:1rem 1rem calc(6rem + env(safe-area-inset-bottom,0px))}
+h1,h2{font-family:'Nunito',system-ui,sans-serif;font-weight:800}
+body{font-family:'Nunito',system-ui,sans-serif}
+button{min-height:44px;border:0;border-radius:12px;background:var(--soft);font-weight:700}
+input,select{min-height:48px;border-radius:12px;font-size:16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+#view>.go{width:100%;min-height:52px;border-radius:16px}
+.row{background:var(--card);border:0;border-radius:18px;padding:.9rem;margin:.6rem 0;justify-content:flex-start;gap:.75rem}
+.row>div:first-of-type:not(.acts){flex:1;min-width:0;overflow-wrap:anywhere}
+.row>.acts{width:100%}
+.acts button{flex:1}
+.av{width:44px;height:44px;border-radius:50%;background:var(--pen);color:var(--card);display:grid;place-items:center;font-weight:800;flex:none}
+.owe{align-self:center;flex:1;font-size:1.25rem}
+form{border:0;border-radius:18px}
+form .acts .go{flex:2}
+nav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:5;background:var(--card);border-top:1px solid var(--line);justify-content:center;flex-wrap:nowrap;padding:.5rem .5rem calc(.5rem + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:10rem;background:none;color:var(--mute);font-size:.8rem;line-height:1.3}
+nav button span{display:block;font-size:1.3rem}
+nav [aria-pressed=true]{background:var(--soft);color:var(--pen)}
+.row>.acts .dots{flex:0 0 48px;margin-left:auto;font-size:1.4rem}
+.row>.menu{flex-direction:column}
+.seg{display:flex;gap:.4rem;margin-bottom:.75rem}
+.seg button{flex:1}
+.seg [aria-pressed=true]{background:var(--pen);color:var(--card)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.tile{background:var(--card);border-radius:16px;padding:.8rem;color:var(--mute);font-size:.85rem}
+.tile b{display:block;font-size:1.4rem;color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;margin:.5rem 0}
+.track{flex-basis:100%;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.fab,.sheet{position:fixed;z-index:6;right:max(1rem,calc(50% - 14rem))}
+.fab{bottom:calc(5.5rem + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;background:var(--pen);color:var(--card);font-size:2rem;line-height:1;box-shadow:0 4px 14px #0004}
+.sheet{bottom:calc(10rem + env(safe-area-inset-bottom,0px));display:grid;gap:.5rem;background:var(--card);padding:.5rem;border-radius:16px;box-shadow:0 4px 14px #0004}
+h3{font-size:.95rem;color:var(--pen);margin:1.1rem 0 0}
+.wa{flex:1;min-height:44px;display:grid;place-items:center;border-radius:12px;background:#146c43;color:#fff;font-weight:700;text-decoration:none}
+.row>.acts button.ok{background:transparent;color:var(--ok);border:1px solid currentColor;font-weight:400}
+:root{--ok:#1e7a46}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ok:#6fd39a}}
+:root[data-theme=dark]{--ok:#6fd39a}
+main{padding-bottom:calc(12rem + env(safe-area-inset-bottom,0px))}
+.fab{bottom:calc(6.25rem + env(safe-area-inset-bottom,0px))}
+.sheet{bottom:calc(10.75rem + env(safe-area-inset-bottom,0px))}
+.row>.acts button.later{flex:0 0 auto;background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:400}
+#toast{position:fixed;z-index:8;left:1rem;right:5.5rem;bottom:calc(6.25rem + env(safe-area-inset-bottom,0px));display:flex;gap:1rem;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:14px;padding:.5rem .75rem}
+#toast[hidden]{display:none}
+header{display:flex;justify-content:space-between;align-items:center}
+section{background:var(--card);border-radius:18px;padding:1rem;display:grid;gap:.8rem}
+label small{display:block}
+label.sw{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.sw input{width:24px;min-height:24px;flex:none;accent-color:var(--pen)}
+.badge{color:var(--red)!important;font-weight:800}
+button.danger{color:var(--red)}
+header span{display:flex;gap:.3rem}
+.blur .money{filter:blur(7px)}
+.compact .row{padding:.4rem .6rem;margin:.3rem 0;gap:.4rem}
+.compact .av{display:none}
+.compact .acts button{min-height:36px}
+textarea{font:inherit;width:100%;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.5rem}
+.party{position:fixed;inset:40% 1rem auto;z-index:9;text-align:center;font-size:2rem;font-weight:800;background:var(--card);border-radius:20px;padding:1rem;box-shadow:0 4px 20px #0005}
+@media (prefers-reduced-motion:no-preference){.party{animation:pop .6s ease-out}}
+@keyframes pop{from{transform:scale(.3)}60%{transform:scale(1.1)}}
+header{flex-direction:column;gap:.25rem;margin-bottom:1rem}
+#bar{position:relative;display:flex;justify-content:center;gap:.75rem}
+#bar>button{width:52px;height:48px;font-size:1.5rem}
+#bar>.add{background:var(--pen);color:var(--card)}
+#bar .sheet{position:absolute;top:56px;bottom:auto;right:auto;left:50%;transform:translateX(-50%);width:13rem}
+main{padding-bottom:calc(7rem + env(safe-area-inset-bottom,0px))}
+#toast{right:1rem}
+.sec>summary{cursor:pointer;display:flex;align-items:center;gap:.5rem;min-height:48px;margin-top:.75rem;font-weight:800;font-size:1.1rem;list-style:none}
+.sec>summary::before{content:'▸';color:var(--pen)}
+.sec[open]>summary::before{content:'▾'}
+.sec>summary span{background:var(--soft);color:var(--pen);border-radius:99px;padding:0 .6rem;font-size:.85rem}
+[hidden]{display:none!important}
+.tools{display:flex;gap:.5rem}
+.tools input{flex:1}
+.tools button{width:52px;flex:none}
+.tools [aria-pressed=true]{background:var(--pen);color:var(--card)}
+.next{margin-top:.75rem;border-left:6px solid var(--pen)}
+#bar [data-a=msg]{background:var(--soft);color:var(--pen);display:grid;place-items:center}
+header{flex-direction:row;justify-content:space-between;align-items:center;gap:.5rem}
+header h1{font-size:1.6rem}
+#bar{gap:.4rem}
+#bar>button{width:44px}
+#bar .sheet{left:auto;right:0;transform:none}
+.sbox{flex:1;position:relative;display:flex}
+.sbox input{padding-right:48px}
+.sbox input::-webkit-search-cancel-button{display:none}
+.tools .sbox button{position:absolute;right:2px;top:2px;bottom:2px;width:44px;background:none}
+.next{display:flex;align-items:center;gap:.75rem;border-left:6px solid var(--pen)}
+.next>div{flex:1;min-width:0}
+.tile.next b{font-size:1.15rem}
+.soon{background:var(--soft);color:var(--pen);border-radius:99px;padding:.2rem .6rem;font-weight:800;white-space:nowrap}
+nav button{position:relative;isolation:isolate}
+nav [aria-pressed=true]{background:none}
+.pill{display:none;position:absolute;inset:0;border-radius:12px;background:var(--soft);z-index:-1}
+nav [aria-pressed=true] .pill{display:block}
+:root{interpolate-size:allow-keywords}
+details::details-content{block-size:0;overflow:hidden;opacity:0;transition:block-size .22s,opacity .22s,content-visibility .22s allow-discrete}
+details[open]::details-content{block-size:auto;opacity:1}
+.sec>summary::before,.sec[open]>summary::before{content:'▸';transition:transform .2s}
+.sec[open]>summary::before{transform:rotate(90deg)}
+.enter .track i{animation:grow .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes grow{from{width:0}}
+#bar .sheet{box-shadow:0 0 0 100vmax #0004;animation:up .2s}
+@keyframes up{from{opacity:0;translate:0 12px}}
+.pop{animation:pop2 .18s;transform-origin:top right}
+@keyframes pop2{from{opacity:0;scale:.92}}
+.tick{vertical-align:-2px;margin-left:4px;fill:none;stroke:currentColor;stroke-width:2.5}
+.tick path{stroke-dasharray:20;animation:draw .3s}
+@keyframes draw{from{stroke-dashoffset:20}}
+.soon.pulse::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;animation:beat 1.6s infinite}
+@keyframes beat{50%{opacity:.25}}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chips input{position:absolute;opacity:0}
+.chips span{display:block;padding:.4rem .8rem;border-radius:99px;border:1px solid var(--line);transition:background .15s}
+.chips :checked+span{background:var(--soft);color:var(--pen);border-color:var(--pen)}
+.chips :focus-visible+span{outline:2px solid var(--pen)}
+.tags i{display:inline-block;font-style:normal;background:var(--soft);color:var(--pen);border-radius:99px;padding:0 .5rem;margin:.15rem .25rem 0 0}
+.av[data-a]{cursor:pointer}
+#drawer{position:fixed;left:0;right:0;bottom:0;z-index:12;max-width:30rem;margin:auto;max-height:80%;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom,0px));box-shadow:0 0 0 100vmax #0005}
+.bit{position:fixed;left:50%;top:40%;width:8px;height:12px;z-index:13;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::details-content{animation:none!important;transition:none!important}}
+.next{flex-wrap:wrap}
+.next .dots{width:44px;flex:none}
+.next .menu{flex-basis:100%;flex-direction:column}
+main{overflow-x:clip;min-height:100vh;touch-action:pan-y pinch-zoom}
+main{padding-bottom:calc(10rem + env(safe-area-inset-bottom,0px))}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;margin-top:.6rem}
+.week button{padding:.25rem 0;font-size:.75rem;line-height:1.3;background:var(--card);font-weight:400}
+.week b{display:block;font-size:1rem}
+.week .today{box-shadow:inset 0 0 0 2px var(--pen)}
+.week [aria-pressed=true]{background:var(--soft);color:var(--pen)}
+.week span{display:flex;justify-content:center;gap:2px;height:6px}
+.week i{width:6px;height:6px;border-radius:50%}
+.week i.drive{border-radius:1px}
+.av.car{background:var(--soft);color:var(--pen)}
+#alert{position:fixed;z-index:14;top:calc(.5rem + env(safe-area-inset-top,0px));left:1rem;right:1rem;max-width:28rem;margin:auto;display:flex;gap:1rem;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--pen);border-radius:16px;padding:.75rem}
+</style>
+<style id="acc"></style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap">
+</head>
+<body>
+<main>
+<header><h1>Slate</h1><div id="bar"></div></header>
+<nav id="nav"></nav>
+<p class="note" id="note">Loading your lessons…</p>
+<div id="view"></div>
+<aside id="drawer" hidden></aside>
+<div id="alert" role="alert" hidden><span></span><button data-a="ok">OK</button></div>
+<div id="toast" role="status" hidden><span></span><button data-a="undo">Undo</button></div>
+</main>
+<script>
+(()=>{
+const C=window.Capacitor;if(!C?.isNativePlatform?.())return;
+const {Preferences:P,LocalNotifications:N,Filesystem:F,Share:Sh}=C.Plugins;
+let data=null;
+const load=async()=>data??=JSON.parse((await P.get({key:'slate'})).value||'{}');
+let queue=Promise.resolve();
+const write=f=>queue=queue.catch(()=>{}).then(async()=>{await load();f();await P.set({key:'slate',value:JSON.stringify(data)})});
+const db={doc:p=>{const id=p.split('/').pop();return{set:x=>write(()=>data[id]=x),delete:()=>write(()=>delete data[id])}},
+  collection:()=>({onSnapshot:(ok,fail)=>load().then(d=>ok({docs:Object.values(d).map(v=>({data:()=>v}))}),fail)})};
+const downloads={save:async({filename,data})=>{const {uri}=await F.writeFile({path:filename,data,directory:'CACHE',encoding:'utf8'});await Sh.share({files:[uri]})}};
+window.claude={use:async n=>({db,user:{id:async()=>'me'},downloads})[n]};
+const num=k=>[...k].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7)&0x7fffffff;
+let last='',timer;
+window.native={
+  state:'not yet allowed',
+  async ask(){this.state=(await N.requestPermissions()).display;last=''},
+  async test(){await this.ask();await N.schedule({notifications:[{id:1,title:'Slate',body:'Test reminder',schedule:{at:new Date(Date.now()+10000),allowWhileIdle:true}}]})},
+  sync(plan){clearTimeout(timer);timer=setTimeout(async()=>{
+    const sig=JSON.stringify(plan);if(sig===last)return;
+    try{
+      const {notifications}=await N.getPending();
+      if(notifications.length)await N.cancel({notifications});
+      if(plan.length)await N.schedule({notifications:plan.map(p=>({id:num(p.key),title:'Slate',body:p.body,schedule:{at:new Date(p.at),allowWhileIdle:true}}))});
+      last=sig;
+    }catch(e){console.error(e)}
+  },600)}
+};
+N.checkPermissions().then(r=>window.native.state=r.display);
+})();
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const DEF={id:'settings',kind:'settings',mins:40,price:60,method:'Cash',auto:true,future:false,charge:false,teacher:'',phone:'',dmins:40,dprice:200,goal:28,bar:true,inSched:true,warn:true,cur:'₪',datefmt:'text',clock:'24',theme:'system',target:0,net:false,metric:'value',confirmDel:true,undo:true,badge:true,remind:'both',remindOn:false,r1:'60',r2:'0',nudge:false,tnote:'',accent:'purple',compact:false,font:'16',landing:'Schedule',blur:false,party:true,avatar:'solid',archive:'0',pin:'',presets:'Math, 40, 60\nMath long, 60, 90',t1:'Hi {name}, a reminder about our lesson at {time}.',t2:'Hi {name}, I’m running 5 minutes late.',t3:'Hi {name}, a reminder to pay {amount} for our lesson.'};
+let blur=null,landed=false,unlocked=false,more=false;
+const sec={up:true,past:false};
+const section=(k,title,n,body)=>`<details class="sec" data-sec="${k}" ${sec[k]?'open':''}><summary>${title} <span>${n}</span></summary>${body}</details>`;
+let q='',fopen=false;
+function search(){
+  const term=q.trim().toLowerCase(),each=(s,f)=>document.querySelectorAll('#view '+s).forEach(f);
+  let found=0;
+  each('[data-n]',r=>{r.hidden=(!!term&&!r.dataset.n.toLowerCase().includes(term))||(!!daySel&&r.dataset.day!==daySel);if(!r.hidden)found++});
+  each('h3',h=>{let x=h.nextElementSibling,show=false;while(x&&x.tagName!=='H3'){if(x.dataset.n!==undefined&&!x.hidden)show=true;x=x.nextElementSibling}h.hidden=!show});
+  each('details',d=>d.open=term||daySel?true:!!sec[d.dataset.sec]);
+  each('.clear',b=>b.hidden=!q);
+  each('.nomatch',n=>n.hidden=!(term||daySel)||found>0);
+}
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;search()}});
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.sec;if(k&&!q.trim()&&!daySel)sec[k]=e.target.open},true);
+const ACC={purple:'',teal:'#0b7285',indigo:'#3b4cca',coral:'#c4452d',sage:'#4d7358'};
+let S=DEF,prev='Schedule',pending=null;
+const host=document.documentElement.dataset.theme;
+const money=n=>`<span class="money">${esc(S.cur)}${Number(n||0).toLocaleString()}</span>`;
+const billable=l=>l.status==='done'||(S.charge&&l.status==='cancelled'&&l.kind==='lesson');
+const tm=t=>S.clock==='12'?((+t.slice(0,2)%12)||12)+t.slice(2,5)+(+t.slice(0,2)<12?' AM':' PM'):t;
+function preset(id){
+  const l=S.auto&&all('lesson').filter(x=>x.student===id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0];
+  return l?{mins:l.mins,price:l.price}:{mins:S.mins,price:items[id]?.rate||S.price};
+}
+function toast(msg,canUndo){
+  const t=$('#toast');t.hidden=false;t.firstChild.textContent=msg;t.lastChild.hidden=!canUndo;
+  clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,canUndo?7000:2000);
+}
+const LEADS=[['0','Off'],['15','15 min'],['30','30 min'],['60','1 hour'],['120','2 hours'],['1440','1 day']];
+function settingsHtml(){
+  const row=(k,label,type,help='',opts)=>type==='area'?`<label>${label}${help?`<small>${help}</small>`:''}<textarea data-s="${k}" dir="auto" rows="3">${esc(S[k])}</textarea></label>`:`<label class="${type==='checkbox'?'sw':''}"><span>${label}${help?`<small>${help}</small>`:''}</span>${opts?`<select data-s="${k}">${opts.map(([v,t])=>`<option value="${v}" ${String(S[k])===v?'selected':''}>${t}</option>`).join('')}</select>`:`<input data-s="${k}" type="${type}" dir="auto" ${type==='checkbox'?(S[k]?'checked':''):`value="${esc(S[k])}"`} ${type==='number'?'min="0"':''}>`}</label>`;
+  const card=(t,h)=>`<h2>${t}</h2><section>${h}</section>`;
+  return `<button data-a="back">← Back</button>`
+  +card('Math tutoring',row('mins','Default minutes','number')+row('price','Default price','number','For students without a price')+row('method','Payment method','text','Recorded when you mark a lesson paid',[['Cash','Cash'],['Bit','Bit'],['PayBox','PayBox'],['Bank transfer','Bank transfer']])+row('auto','Reuse last duration and price','checkbox')+row('future','Show Done on future lessons','checkbox')+row('charge','Charge for cancelled lessons','checkbox','Includes past cancellations'))
+  +card('Driving lessons',row('teacher','Instructor','text')+row('phone','Instructor phone','tel')+row('dmins','Default minutes','number')+row('dprice','Price per lesson','number')+row('goal','Lesson goal','number')+row('bar','Show progress bar','checkbox')+row('inSched','Show driving in Schedule','checkbox')+row('warn','Warn about overlaps','checkbox'))
+  +card('Display',row('cur','Currency symbol','text')+row('datefmt','Date format','','',[['text','Sat 26 Dec'],['dmy','26/12/2026']])+row('clock','Time format','','',[['24','17:00'],['12','5:00 PM']])+row('theme','Theme','','',[['system','System'],['light','Light'],['dark','Dark']]))
+  +card('Appearance',row('accent','Accent colour','','',Object.keys(ACC).map(k=>[k,k]))+row('compact','Compact cards','checkbox')+row('avatar','Student avatar','','',[['solid','Solid'],['tint','Soft outline']])+row('font','Font size','','',[['14','Small'],['16','Default'],['18','Large']])+row('landing','Open on','','',[['Schedule','Schedule'],['Statistics','Statistics'],['Driving','Driving']])+row('party','Goal celebrations','checkbox'))
+  +card('Privacy',row('blur','Hide amounts by default','checkbox')+row('pin','4-digit PIN','text','Empty turns it off. A screen lock only, not encryption.'))
+  +card('Messages and presets',row('t1','Lesson reminder','area','Use {name}, {time}, {amount}')+row('t2','Running late','area')+row('t3','Payment reminder','area')+row('presets','Quick-add buttons','area','One per line: name, minutes, price'))
+  +card('Statistics',row('target','Monthly math income goal','number','0 hides it')+row('net','Include driving expenses','checkbox','Shows a net balance card')+row('metric','Last 6 months chart','','',[['value','Lesson value'],['count','Lesson count']]))
+  +card('Reminders',row('remindOn','Reminders','checkbox',window.native?'Works when Slate is closed':'Only while Slate is open')+row('r1','First reminder','','',LEADS)+row('r2','Second reminder','','',LEADS)+row('nudge','After-lesson nudge','checkbox','15 minutes after it ends')+`<small>Phone notifications: ${window.native?window.native.state:window.Notification?.permission==='granted'?'allowed':window.Notification?.permission==='denied'?'blocked':'not available or not yet allowed'}</small><button data-a="test">Test reminder</button>`)
+  +card('Preferences',row('confirmDel','Confirm before deleting a lesson','checkbox')+row('undo','Undo after Done or Paid','checkbox')+row('badge','Highlight unpaid lessons','checkbox')+row('archive','Archive past lessons after','','',[['0','Never'],['30','30 days'],['60','60 days'],['90','90 days']])+row('remind','Calendar reminder','','Used in new calendar files',[['none','None'],['30','30 min'],['60','1 hour'],['both','1 hour and 30 min'],['1440','1 day']]))
+  +card('Data and backup',(dl?'<button data-a="json">Export backup (JSON)</button><button data-a="csv">Export lessons (CSV)</button><button data-a="ics">Export upcoming to calendar (.ics)</button>':'<small>Export isn’t available in this view.</small>')+'<label>Restore from backup<input type="file" id="imp" accept=".json,application/json"></label>'+(pending?`<p>Backup has ${['student','lesson','drive'].map(k=>pending.filter(x=>x.kind===k).length+' '+k+'s').join(', ')}. Restoring replaces everything here.</p><button data-a="restore">Replace my data</button><button data-a="nores">Cancel</button>`:''))
+  +card('Danger zone','<label>Type RESET to delete everything<input id="rs" autocomplete="off"></label><button class="danger" data-a="wipe">Reset all data</button>')
+  +`<p class="note">Slate 3.0 · ${db?window.native?'Stored on this phone':'Saved to your Claude account':'Not saved in this view'}</p>`;
+}
+async function replaceAll(list){
+  const keep=new Set(list.map(x=>x.id));
+  for(const id of Object.keys(items))if(!keep.has(id))await remove(id);
+  for(const x of list)await save(x);
+}
+async function exportData(type){
+  let data=JSON.stringify({app:'lesson-book',items:Object.values(items)},null,1);
+  if(type==='csv'){
+    const q=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+    data='\ufeff'+[['type','date','time','minutes','with','price','status','paid','method','notes'],...[...all('lesson'),...all('drive')].map(l=>[l.kind==='drive'?'driving':'math',l.date,l.time,l.mins,l.kind==='drive'?l.teacher:name(l.student),l.price,l.status,l.paid?'yes':'no',l.method,l.notes])].map(r=>r.map(q).join(',')).join('\n');
+  }
+  try{await dl.save({filename:'lesson-book.'+type,data})}catch(e){toast('Export wasn’t saved')}
+}
+document.addEventListener('input',e=>{if(e.target.id==='pin'&&e.target.value===S.pin){unlocked=true;render()}});
+document.addEventListener('change',async e=>{
+  const t=e.target,k=t.dataset.s;
+  if(t.dataset.note){await save(t.dataset.note==='teacher'?{...S,tnote:t.value}:{...items[t.dataset.note],note:t.value});return toast('Saved')}
+  if(k){
+    const v=t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?DEF[k]:Number(t.value)):t.value;
+    if(k==='pin'){if(v&&!/^\d{4}$/.test(v))return toast('PIN must be 4 digits');unlocked=true}
+    if(k==='remindOn'&&v){try{await (window.native?window.native.ask():Notification.requestPermission())}catch(e){}}
+    await save({...S,[k]:v});toast('Saved');
+  }else if(t.id==='imp'&&t.files[0]){
+    try{
+      const d=JSON.parse(await t.files[0].text());
+      const ok=d.app==='lesson-book'&&d.items.every(x=>/^[\w-]+$/.test(x.id)&&(x.kind==='settings'?x.id==='settings':x.kind==='student'?typeof x.name==='string':['lesson','drive'].includes(x.kind)&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&/^\d\d:\d\d$/.test(x.time)&&['scheduled','done','cancelled'].includes(x.status)));
+      if(!ok)throw 0;
+      pending=d.items;render();
+    }catch(err){toast('That isn’t a valid Lesson book backup')}
+  }else if(t.name==='student'){
+    const p=preset(t.value);t.form.mins.value=p.mins;t.form.price.value=p.price;
+  }
+});
+const iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+let items={},tab='Schedule',form=null,armed='',db=null,base='';
+const all=k=>Object.values(items).filter(x=>x.kind===k);
+const name=id=>items[id]?.name||'Removed student';
+const COLORS=['#5b46d9','#c2255c','#0b7285','#2b8a3e','#b35c00','#1864ab','#862e9c','#8d4a2b'];
+function colorOf(id){
+  const c=items[id]?.color;if(/^#[0-9a-f]{6}$/i.test(c))return c;
+  const ids=all('student').map(s=>s.id).sort(),i=ids.indexOf(id);
+  return COLORS[(i<0?ids.length:i)%COLORS.length];
+}
+const avatar=(n,id)=>`<span class="av" data-a="drawer" data-id="${id}" role="button" tabindex="0" aria-label="Student summary" style="${S.avatar==='tint'?`border:2px solid ${colorOf(id)};background:${colorOf(id)}22;color:var(--ink)`:`background:${colorOf(id)};color:#fff`}" aria-hidden="true">${esc([...n][0]?.toUpperCase())}</span>`;
+function phone(id){return String((id==='teacher'?S.phone:items[id]?.contact)||'')}
+function wa(id,label='WhatsApp',text=''){
+  const m=phone(id).match(/\+?\d[\d\s\-()]{7,}\d/);if(!m)return '';
+  const n=m[0].replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'972');
+  return `<a class="wa" href="https://wa.me/${n}${text?'?text='+encodeURIComponent(text):''}" target="_blank" rel="noopener">${label}</a>`;
+}
+function day(d){
+  if(S.datefmt==='dmy')return d.split('-').reverse().join('/');
+  const x=new Date(d+'T12:00');
+  return x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',...(x.getFullYear()!==new Date().getFullYear()&&{year:'numeric'})});
+}
+const unpaid=id=>all('lesson').filter(l=>l.student===id&&billable(l)&&!l.paid);
+function act(list,msg){
+  undo=list.map(l=>items[l.id]);
+  const before=met();
+  list.forEach(save);
+  if(S.party&&met().some((v,i)=>v&&!before[i]))party();
+  if(S.undo)toast(msg,true);
+}
+function clash(d,f){
+  const min=t=>+t.slice(0,2)*60+ +t.slice(3),n=Number(d.repeat)||1;
+  for(let i=0;i<n;i++){
+    const x=new Date(d.date+'T12:00');x.setDate(x.getDate()+7*i);
+    const c=Object.values(items).find(l=>(l.kind==='lesson'||l.kind==='drive')&&l.status==='scheduled'&&l.id!==f.id&&l.date===iso(x)&&min(l.time)<min(d.time)+ +d.mins&&min(d.time)<min(l.time)+ +l.mins);
+    if(c)return `Overlaps ${c.kind==='drive'?'your driving lesson':'the lesson with '+name(c.student)} on ${day(c.date)} at ${tm(c.time)}.`;
+  }
+  return '';
+}
+function messages(l){
+  const fill=x=>String(x).replace(/\{name\}/g,name(l.student)).replace(/\{time\}/g,tm(l.time)).replace(/\{amount\}/g,S.cur+l.price);
+  return [['t1','Send reminder'],['t2','Send “running late”'],['t3','Send payment reminder']].map(([k,t])=>wa(l.student,t,fill(S[k]))).join('')||'<small>Add a phone number to the student to send WhatsApp messages.</small>';
+}
+function archived(list){
+  const d=new Date();d.setDate(d.getDate()-Number(S.archive));
+  const cut=Number(S.archive)?iso(d):'',gone=list.filter(l=>l.date<cut);
+  return byDay(list.filter(l=>l.date>=cut))+(gone.length?`<details><summary>Archived (${gone.length})</summary>${byDay(gone)}</details>`:'');
+}
+const met=()=>[S.target>0&&all('lesson').filter(l=>billable(l)&&l.date.startsWith(iso(new Date()).slice(0,7))).reduce((t,l)=>t+Number(l.price),0)>=S.target,all('drive').filter(l=>l.status==='done').length>=S.goal];
+function party(){
+  const d=document.createElement('div');d.className='party';d.textContent='🎉 Goal reached!';
+  document.body.append(d);setTimeout(()=>d.remove(),2500);
+  if(!still())for(let i=0;i<36;i++){
+    const c=document.createElement('i');c.className='bit';c.style.background=i%2?'#5b46d9':'#2b8a3e';document.body.append(c);
+    c.animate([{transform:'none',opacity:1},{transform:`translate(${Math.random()*300-150}px,${Math.random()*360-100}px) rotate(540deg)`,opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>c.remove();
+  }
+}
+let flash=null,shown='',hadForm=false,who='';
+const still=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const anim=(el,frames,ms,o)=>still()?null:el?.animate?.(frames,{duration:ms,easing:'cubic-bezier(.2,.8,.2,1)',...o});
+const shake=el=>anim(el,[0,-8,8,-5,5,0].map(x=>({transform:`translateX(${x}px)`})),250);
+const TAGS=['Parking','Parallel','Highway','Roundabouts','Night','Manual clutch'];
+const tags=l=>l.tags?.length?`<small class="tags">${[].concat(l.tags).map(t=>`<i>${esc(t)}</i>`).join('')}</small>`:'';
+function soonText(at,len){
+  const m=Math.ceil((new Date(at)-Date.now())/60000);
+  if(m<=-len)return 'Ended';
+  if(m<=0)return 'In progress';
+  if(m<=15)return 'Starting soon';
+  if(m<60)return `In ${m}m`;
+  if(m<1440)return `In ${Math.floor(m/60)}h`;
+  const d=Math.round((new Date(at.slice(0,10)+'T12:00')-new Date(iso(new Date())+'T12:00'))/864e5);
+  return d===1?'Tomorrow':`In ${d} days`;
+}
+function tick(){document.querySelectorAll('.soon').forEach(e=>{e.textContent=soonText(e.dataset.at,+e.dataset.len);const m=(new Date(e.dataset.at)-Date.now())/60000;e.classList.toggle('pulse',m>0&&m<=60)})}
+setInterval(tick,60000);
+function drawer(){
+  const d=$('#drawer'),t=who==='teacher',x=t?{name:S.teacher||'Instructor',note:S.tnote}:items[who];d.hidden=!who||!x;if(d.hidden)return;
+  const ls=t?all('drive'):all('lesson').filter(l=>l.student===who),sum=a=>money(a.reduce((n,l)=>n+Number(l.price),0));
+  const due=ls.filter(l=>(l.status==='done'||billable(l))&&!l.paid),next=ls.filter(l=>l.status==='scheduled'&&l.date>=iso(new Date())).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+  const tel=phone(who).replace(/[^\d+]/g,'');
+  d.innerHTML=`<div style="border-top:6px solid ${t?'var(--pen)':colorOf(who)};padding-top:.5rem"><b dir="auto">${esc(x.name)}</b><br><small>${t?'Driving instructor':'Math student'}</small></div><p>${ls.length} lessons · ${ls.filter(l=>l.status==='done').length} completed<br>Paid ${sum(ls.filter(l=>l.paid))} · Unpaid ${sum(due)}<br>Next: ${next?day(next.date)+' · '+tm(next.time):'nothing scheduled'}</p><label>Notes<textarea data-note="${who}" dir="auto" rows="2" placeholder="Working on derivatives">${esc(x.note)}</textarea></label><div class="acts">${tel?`<a class="wa" href="tel:${tel}">Call</a>`:''}${wa(who)}<button data-a="addfor" data-id="${who}">Add lesson</button><button data-a="shut">Close</button></div>`;
+}
+async function finish(b,x){
+  const r=b.closest('.row');
+  if(r){r.style.overflow='hidden';await anim(r,[{height:r.offsetHeight+'px',opacity:1},{height:0,opacity:0,paddingBlock:0,marginBlock:0}],220,{fill:'forwards'})?.finished}
+  flash={id:x.id,t:Date.now()};sec.past=true;
+  if(x.kind==='drive')form={...x,status:'done'};
+  act([{...x,status:'done'}],'Marked done');render();
+}
+function countUp(){
+  if(still())return;
+  document.querySelectorAll('#view .tile b,#view .tile .money').forEach(e=>{
+    const end=e.textContent,m=e.children.length?null:end.match(/\d[\d,]*/);if(!m)return;
+    const n=Number(m[0].replace(/,/g,'')),t0=performance.now();
+    const step=t=>{const k=Math.min(1,(t-t0)/400);e.textContent=k<1?end.replace(m[0],Math.round(n*(1-(1-k)**3)).toLocaleString()):end;if(k<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  });
+}
+function motion(was){
+  const v=$('#view'),changed=tab!==shown,on=document.querySelector('#nav [aria-pressed=true]');
+  if(on&&was&&changed){const now=on.getBoundingClientRect();anim(on.querySelector('.pill'),[{transform:`translateX(${was.left-now.left}px)`},{transform:'none'}],240)}
+  v.classList?.toggle('enter',changed);
+  if(changed){const pos={Schedule:0,Statistics:1,Students:1.1,Payments:1.2,Driving:2},dx=shown in pos&&tab in pos?Math.sign(pos[tab]-pos[shown])*100:0;
+    anim(v,[{opacity:0,transform:dx?`translateX(${dx}%)`:`translateY(${tab==='Settings'?40:6}px)`},{opacity:1,transform:'none'}],dx?280:tab==='Settings'?260:150);countUp()}
+  if(form&&!hadForm)anim(v,[{opacity:0,transform:'translateY(48px)'},{opacity:1,transform:'none'}],260);
+  if(form?.warn)shake(document.querySelector('#view form'));
+  if(flash&&Date.now()-flash.t<600){
+    const b=document.querySelector(`#view [data-a=paid][data-id="${flash.id}"]`);
+    if(b&&flash.paid){b.innerHTML=b.textContent.replace('✓','')+'<svg class="tick" viewBox="0 0 16 16" width="16" height="16"><path d="M2 9l4 4 8-9"/></svg>';anim(b,[{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],240)}
+    else anim(b?.closest('.row'),[{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],260);
+  }
+  shown=tab;hadForm=!!form;tick();
+}
+let touch=null;
+document.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!e.target.closest('input,textarea,select,form,#drawer')?e.touches[0]:null},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!touch||form||who||tab==='Settings'||!$('#nav').innerHTML)return;
+  const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;touch=null;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const order=['Schedule','Statistics','Driving'],i=order.indexOf(['Students','Payments'].includes(tab)?'Statistics':tab),next=order[i+(dx<0?1:-1)];
+  if(next){tab=next;menu='';plus=more=fopen=false;render();scrollTo(0,0)}
+},{passive:true});
+document.addEventListener('invalid',e=>shake(e.target),true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.a==='drawer')e.target.click()});
+const ico=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const CAR='M5 17H3v-5l2-6h14l2 6v5h-2M9 17h6M3 12h18M5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0';
+const ICONS={Schedule:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',Statistics:'M4 3v18h17M9 17v-5M14 17V7M19 17v-8',Driving:CAR};
+const carAv=()=>`<span class="av car" data-a="drawer" data-id="teacher" role="button" tabindex="0" aria-label="Instructor profile">${ico(CAR)}</span>`;
+let daySel='',offer='';
+function week(list){
+  const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-d.getDay());
+  return '<div class="week">'+[0,1,2,3,4,5,6].map(()=>{
+    const k=iso(d),dots=list.filter(l=>l.date===k&&l.status==='scheduled').slice(0,4).map(l=>`<i class="${l.kind}" style="background:${l.kind==='drive'?'var(--pen)':colorOf(l.student)}"></i>`).join('');
+    const h=`<button data-a="day" data-id="${k}" class="${k===iso(new Date())?'today':''}" aria-pressed="${k===daySel}">${d.toLocaleDateString('en-GB',{weekday:'short'})}<b>${d.getDate()}</b><span>${dots}</span></button>`;
+    d.setDate(d.getDate()+1);return h;
+  }).join('')+'</div>';
+}
+function offerHtml(){
+  const l=items[offer];if(!l)return '';
+  const id=l.kind==='drive'?'teacher':l.student,text=`Our lesson has moved to ${day(l.date)} at ${tm(l.time)}.`;
+  return `<div class="tile">Moved to ${day(l.date)} · ${tm(l.time)}<div class="acts">${wa(id,'Send updated time on WhatsApp',text)||'<small>No phone number saved.</small>'}<button data-a="nooffer">Dismiss</button></div></div>`;
+}
+const seen={};
+function remindNow(msg){
+  const a=$('#alert');a.hidden=false;a.firstChild.textContent=msg;
+  try{new Notification('Slate',{body:msg});return true}catch(e){return false}
+}
+function plan(){
+  if(!S.remindOn)return [];
+  const out=[];
+  for(const l of [...all('lesson'),...all('drive')]){
+    if(l.status!=='scheduled')continue;
+    const start=+new Date(l.date+'T'+l.time),end=start+l.mins*60000,who=l.kind==='drive'?l.teacher||'your instructor':name(l.student);
+    for(const m of new Set([+S.r1,+S.r2]))if(m)out.push({key:l.id+'r'+m,at:start-m*60000,body:`Lesson with ${who} at ${tm(l.time)}, ${day(l.date)}`});
+    if(S.nudge)out.push({key:l.id+'n',at:end+9e5,body:`Mark ${who}’s lesson Done / Paid?`});
+  }
+  return out.filter(p=>p.at>Date.now()).sort((a,b)=>a.at-b.at).slice(0,100);
+}
+function check(){
+  if(window.native)return;
+  if(!S.remindOn)return;
+  const now=Date.now();
+  for(const l of [...all('lesson'),...all('drive')]){
+    if(l.status!=='scheduled')continue;
+    const start=+new Date(l.date+'T'+l.time),end=start+l.mins*60000,who=l.kind==='drive'?l.teacher||'your instructor':name(l.student);
+    const due=[S.r1,S.r2].map(Number).filter(m=>m&&now>=start-m*60000&&now<start).map(m=>['r'+m,`Lesson with ${who} at ${tm(l.time)}, ${day(l.date)}`]);
+    if(S.nudge&&now>=end+9e5&&now<end+864e5)due.push(['n',`Mark ${who}’s lesson Done / Paid?`]);
+    for(const [k,msg] of due){
+      const key='slate:'+l.id+l.date+l.time+k;
+      let old=seen[key];try{old=old||localStorage.getItem(key)}catch(e){}
+      if(old)continue;
+      seen[key]=1;try{localStorage.setItem(key,'1')}catch(e){}
+      remindNow(msg);
+    }
+  }
+}
+setInterval(check,30000);
+function byDay(list){
+  let last='';
+  return list.map(l=>{
+    let head='';
+    if(l.date!==last){
+      last=l.date;
+      const t=new Date(),today=iso(t);t.setDate(t.getDate()+1);
+      const label=l.date===today?'Today':l.date===iso(t)?'Tomorrow':day(l.date);
+      head=`<h3>${label}</h3>`;
+    }
+    return head+(l.kind==='drive'?driveRow(l):lessonRow(l));
+  }).join('');
+}
+const say=t=>{$('#note').textContent=t};
+
+async function save(x){
+  items[x.id]=x;render();
+  if(db)try{await db.doc(base+x.id).set(x)}catch(e){say('That change didn’t save. Check your connection and try again.')}
+}
+async function remove(id){
+  delete items[id];render();
+  if(db)try{await db.doc(base+id).delete()}catch(e){say('That delete didn’t save. Try again.')}
+}
+const btn=(a,id,t,c='')=>`<button class="${c}" data-a="${a}" data-id="${id}">${t}</button>`;
+const del=id=>btn('del',id,armed===id?'Confirm delete':'Delete');
+const field=(label,n,v,type='text',extra='')=>`<label>${label}<input dir="auto" name="${n}" type="${type}" value="${esc(v)}" ${extra}></label>`;
+
+function lessonRow(l){
+  const past=l.status!=='scheduled';
+  return `<div class="row" data-n="${esc(name(l.student))}" data-day="${l.date}" style="border-left:6px solid ${colorOf(l.student)}">${avatar(name(l.student),l.student)}<div><b dir="auto">${esc(name(l.student))}</b><small>${esc(tm(l.time))} · ${esc(l.mins)} min · ${money(l.price)}${past?', '+l.status:''}${l.paid&&l.method?' · '+esc(l.method):''}</small>${S.badge&&l.kind==='lesson'&&billable(l)&&!l.paid?'<small class="badge">Unpaid</small>':''}${l.notes?`<small><span dir="auto">${esc(l.notes)}</span></small>`:''}</div>
+  <div class="acts">${past||(!S.future&&l.date>iso(new Date()))?'':btn('done',l.id,'Done',l.date>iso(new Date())?'later':'')}${l.status==='cancelled'&&!S.charge?'':btn('paid',l.id,l.paid?'Paid ✓':'Mark paid',l.paid?'ok':'')}<button class="dots" data-a="menu" data-id="${l.id}" aria-label="More options" aria-expanded="${menu===l.id}">⋮</button></div>${menu===l.id?`<div class="acts menu">${past?'':btn('cancel',l.id,'Cancel')+btn('resch',l.id,'Reschedule')+(dl?btn('cal',l.id,'Add to my calendar'):'')}${messages(l)}${unpaid(l.student).length>1?btn('settle',l.student,'Mark all '+unpaid(l.student).length+' unpaid as paid'):''}${btn('edit',l.id,'Edit')}${del(l.id)}</div>`:''}</div>`;
+}
+let filt='all',undo=null,timer,open='',dl=null,menu='',plus=false;
+async function addCal(list){
+  if(!list.length)return toast('No upcoming lessons');
+  const t=v=>String(v).replace(/[\\;,]/g,'\\$&').replace(/\r?\n/g,'\\n');
+  const stamp=d=>iso(d).replace(/-/g,'')+'T'+d.toTimeString().slice(0,8).replace(/:/g,'');
+  const events=list.flatMap(l=>{
+    const start=new Date(l.date+'T'+l.time),end=new Date(+start+l.mins*60000);
+    const title=l.kind==='drive'?'Driving lesson'+(l.teacher?' with '+l.teacher:''):'Tutoring: '+name(l.student);
+    const alarm=m=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t(title),'TRIGGER:-PT'+m+'M','END:VALARM'];
+    return ['BEGIN:VEVENT','UID:'+l.id+'@lessonbook','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART:'+stamp(start),'DTEND:'+stamp(end),'SUMMARY:'+t(title),...(S.remind==='both'?[60,30]:S.remind==='none'?[]:[+S.remind]).flatMap(alarm),'END:VEVENT'];
+  });
+  const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lesson book//EN',...events,'END:VCALENDAR'].join('\r\n');
+  try{await dl.save({filename:'lessons.ics',data})}catch(e){toast('Calendar file wasn’t saved')}
+}
+function driveRow(l){
+  const past=l.status!=='scheduled';
+  return `<div class="row" data-n="${esc(l.teacher||'Driving lesson')}" data-day="${l.date}">${carAv()}<div><b dir="auto">${esc(l.teacher||'Driving lesson')}</b><small>${esc(tm(l.time))} · ${esc(l.mins)} min · ${money(l.price)}${past?', '+l.status:''}${l.paid&&l.method?' · '+esc(l.method):''}</small>${S.badge&&l.kind==='lesson'&&billable(l)&&!l.paid?'<small class="badge">Unpaid</small>':''}${tags(l)}${l.notes?`<small><span dir="auto">${esc(l.notes)}</span></small>`:''}</div><div class="acts">${past||(!S.future&&l.date>iso(new Date()))?'':btn('done',l.id,'Done',l.date>iso(new Date())?'later':'')}${l.status==='cancelled'?'':btn('paid',l.id,l.paid?'I paid ✓':'Mark I paid',l.paid?'ok':'')}<button class="dots" data-a="menu" data-id="${l.id}" aria-label="More options" aria-expanded="${menu===l.id}">⋮</button></div>${menu===l.id?`<div class="acts menu">${past?'':btn('cancel',l.id,'Cancel')+btn('resch',l.id,'Reschedule')+(dl?btn('cal',l.id,'Add to my calendar'):'')}${btn('edit',l.id,'Edit')}${del(l.id)}</div>`:''}</div>`;
+}
+function paidHtml(students,lessons){
+  const rows=[...new Set(lessons.map(l=>l.student))].map(id=>{
+    const s={id,name:name(id)};
+    const p=lessons.filter(l=>l.student===s.id&&billable(l)&&l.paid&&!l.cleared);
+    if(!p.length)return '';
+    let h=`<div class="row">${avatar(s.name,s.id)}<div><b dir="auto">${esc(s.name)}</b><small>Paid you ${money(p.reduce((t,l)=>t+Number(l.price),0))}</small></div><div class="acts">${btn('open',s.id,open===s.id?'Close':'Edit')}${btn('reset',s.id,armed===s.id?'Confirm reset':'Reset')}</div></div>`;
+    if(open===s.id)h+=p.map(l=>`<div class="row"><div><b>${money(l.price)}</b><small>Lesson on ${day(l.date)}</small></div><div class="acts">${btn('edit',l.id,'Change amount')}${btn('paid',l.id,'Not paid')}</div></div>`).join('');
+    return h;
+  }).join('');
+  return '<h2>Who paid you</h2>'+(rows||'<p class="note">No payments recorded.</p>');
+}
+function statsHtml(lessons,students,owed){
+  const now=new Date(),today=iso(now),month=today.slice(0,7),week=iso(new Date(+now+6*864e5));
+  const done=lessons.filter(billable),cur=done.filter(l=>l.date.startsWith(month));
+  const sum=a=>a.reduce((t,l)=>t+Number(l.price),0),hrs=a=>a.reduce((t,l)=>t+Number(l.mins),0)/60;
+  const tile=(v,t)=>`<div class="tile"><b>${v}</b>${t}</div>`;
+  const bars=rows=>{const max=Math.max(1,...rows.map(r=>r[1]));return rows.map(([t,v,s,c])=>`<div class="bar"><span dir="auto">${esc(t)}</span><span>${s}</span><span class="track"><i style="width:${v/max*100}%;background:${c||'var(--pen)'}"></i></span></div>`).join('')};
+  const months=[5,4,3,2,1,0].map(i=>{const d=new Date(now.getFullYear(),now.getMonth()-i,15),a=done.filter(l=>l.date.startsWith(iso(d).slice(0,7))),v=S.metric==='count'?a.length:sum(a);return [d.toLocaleDateString('en-GB',{month:'short'}),v,S.metric==='count'?v:money(v)]});
+  const per=students.map(s=>{const n=done.filter(l=>l.student===s.id).length;return [s.name,n,n+' done',colorOf(s.id)]}).sort((a,b)=>b[1]-a[1]);
+  const drives=all('drive'),took=drives.filter(l=>l.status==='done');
+  const paidDrive=sum(all('drive').filter(l=>l.paid&&l.date.startsWith(month))),net=sum(cur)-paidDrive;
+  return (S.net?`<div class="tile"><b>${net<0?'−':''}${money(Math.abs(net))}</b>Net this month: ${money(sum(cur))} math − ${money(paidDrive)} driving</div>`:'')+(S.target>0?`<div class="tile">Monthly goal: ${money(sum(cur))} of ${money(S.target)}<div class="track"><i style="display:block;height:100%;width:${Math.min(100,sum(cur)/S.target*100)}%;background:var(--pen)"></i></div></div>`:'')+'<h2>This month</h2><div class="tiles">'+tile(cur.filter(l=>l.status==='done').length,'lessons taught')+tile(+hrs(cur).toFixed(1),'hours taught')+tile(money(sum(cur)),'value of lessons')+tile(money(hrs(cur)?Math.round(sum(cur)/hrs(cur)):0),'average per hour')+tile(lessons.filter(l=>l.status==='cancelled'&&l.date.startsWith(month)).length,'cancelled')+tile(lessons.filter(l=>l.status==='scheduled'&&l.date>=today&&l.date<=week).length,'in the next 7 days')+tile(money(students.reduce((t,s)=>t+owed(s.id),0)),'owed to you')+tile(students.length,'students')+'</div><h2>Last 6 months</h2>'+bars(months)+(per.length?'<h2>Lessons per student</h2>'+bars(per):'')+'<h2>Your driving</h2><div class="tiles">'+tile(took.length,'lessons taken')+tile(money(sum(drives.filter(l=>l.paid))),'paid so far')+'</div>';
+}
+function formHtml(){
+  const f=form,warn=f.warn?`<p class="owe" role="alert">${esc(f.warn)} Tap Save again to keep it anyway.</p>`:'';
+  if(f.resched)return `<form><b>Reschedule</b>${field('Date','date',f.date,'date','required')}${field('Time','time',f.time,'time','required')}${warn}<div class="acts"><button class="go">Save new time</button>${btn('close','','Close')}</div></form>`;
+  if(f.kind==='drive')return `<form>${field('Instructor','teacher',f.teacher??S.teacher)}${field('Date','date',f.date||iso(new Date()),'date','required')}${field('Time','time',f.time||'16:00','time','required')}${field('Minutes','mins',f.mins||S.dmins,'number','min="5" required')}${field('Price ('+esc(S.cur)+')','price',f.price??S.dprice,'number','min="0" required')}<div class="chips">${TAGS.map(t=>`<label><input type="checkbox" name="tag" value="${t}" ${[].concat(f.tags||[]).includes(t)?'checked':''}><span>${t}</span></label>`).join('')}</div>${field('What to practise (optional)','notes',f.notes,'text','placeholder="parallel parking, roundabouts"')}${f.id?'':field('Repeat weekly, total number of lessons','repeat',f.repeat||1,'number','min="1" max="52"')}${warn}<div class="acts"><button class="go">Save driving lesson</button>${btn('close','','Close')}</div></form>`;
+  if(f.kind==='student')return `<form>${field('Name','name',f.name,'text','required')}${field('Subject','subject',f.subject)}${field('Price per lesson ('+esc(S.cur)+')','rate',f.rate??S.price,'number','min="0" required')}${field('Phone or parent contact','contact',f.contact)}${field('Color','color',colorOf(f.id),'color')}<div class="acts"><button class="go">Save student</button>${btn('close','','Close')}</div></form>`;
+  const quick=f.id?'':`<div class="acts">${String(S.presets).split('\n').map(x=>x.split(',').map(v=>v.trim())).filter(x=>x[2]).map(x=>`<button type="button" data-a="preset" data-id="${esc(x[1]+'|'+x[2])}">${esc(x[0])}</button>`).join('')}</div>`;
+  return `<form>${quick}<label>Student<select name="student">${all('student').map(s=>`<option dir="auto" value="${s.id}" ${s.id===f.student?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>${field('Date','date',f.date||iso(new Date()),'date','required')}${field('Time','time',f.time||'16:00','time','required')}${field('Minutes','mins',f.mins||preset(f.student||all('student')[0]?.id).mins,'number','min="5" required')}${field('Price (blank uses the student’s price)','price',f.price??preset(f.student||all('student')[0]?.id).price,'number','min="0"')}${field('Notes or homework','notes',f.notes)}${f.id?'':field('Repeat weekly, total number of lessons','repeat',f.repeat||1,'number','min="1" max="52"')}${warn}<div class="acts"><button class="go">Save lesson</button>${btn('close','','Close')}</div></form>`;
+}
+function render(){
+  const was=document.querySelector('#nav [aria-pressed=true]')?.getBoundingClientRect?.();
+  S={...DEF,...items.settings};
+  const th=S.theme==='system'?host:S.theme,de=document.documentElement;
+  th?de.dataset.theme=th:delete de.dataset.theme;
+  const c=ACC[S.accent],b=document.body.classList;
+  $('#acc').textContent=c?`:root:root:root{--pen:light-dark(${c},color-mix(in srgb,${c} 55%,white));--soft:color-mix(in srgb,var(--pen) 14%,var(--card))}`:'';
+  b.toggle('blur',blur??S.blur);b.toggle('compact',S.compact);
+  de.style.fontSize=document.body.style.fontSize=(+S.font||16)+'px';
+  if(/^\d{4}$/.test(S.pin)&&!unlocked){who='';drawer();$('#nav').innerHTML='';$('#bar').innerHTML='';$('#view').innerHTML='<label>Enter your PIN<input id="pin" type="password" inputmode="numeric" maxlength="4"></label>';return}
+  $('#nav').innerHTML=['Schedule','Statistics','Driving'].map(t=>`<button data-a="tab" data-id="${t}" aria-pressed="${t===tab||(t==='Statistics'&&['Students','Payments'].includes(tab))}"><i class="pill"></i><span aria-hidden="true">${ico(ICONS[t])}</span>${t}</button>`).join('');
+  const lessons=all('lesson').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const students=all('student').sort((a,b)=>a.name.localeCompare(b.name));
+  const owed=id=>lessons.filter(l=>l.student===id&&billable(l)&&!l.paid).reduce((s,l)=>s+Number(l.price),0);
+  let h='';
+  if(form)h=formHtml();
+  else if(tab==='Schedule'){
+    h=students.length?'':'<p>Tap + to add your first student.</p>';
+    const list=[...lessons,...all('drive')].filter(l=>S.inSched?filt==='all'||l.kind===filt:l.kind==='lesson').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+    const up=list.filter(l=>l.status==='scheduled'),old=list.filter(l=>l.status!=='scheduled').reverse();
+    h+=`<div class="tools"><div class="sbox"><input id="q" type="search" dir="auto" placeholder="Search student or teacher" aria-label="Search by name" value="${esc(q)}"><button class="clear" data-a="clear" aria-label="Clear search" hidden>×</button></div>${S.inSched?`<button data-a="fmenu" aria-label="Filter lessons" aria-expanded="${fopen}" aria-pressed="${filt!=='all'}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></button>`:''}</div>`;
+    h+=week(list)+offerHtml();
+    if(fopen)h+=`<div class="seg pop">${[['all','All'],['lesson','Math'],['drive','Driving']].map(([k,t])=>`<button data-a="filter" data-id="${k}" aria-pressed="${k===filt}">${t}</button>`).join('')}</div>`;
+    const nx=up.find(l=>+new Date(l.date+'T'+l.time)+l.mins*60000>Date.now());
+    if(nx){
+      const who=nx.kind==='drive'?nx.teacher||'Driving':name(nx.student);
+      h+=`<div class="tile next" data-n="${esc(who)}" data-day="${nx.date}">${nx.kind==='drive'?carAv():avatar(who,nx.student)}<div>Next lesson<b><span dir="auto">${esc(who)}</span></b>${day(nx.date)} · ${esc(tm(nx.time))}</div><span class="soon" data-at="${nx.date}T${nx.time}" data-len="${+nx.mins}"></span><button class="dots" data-a="menu" data-id="n${nx.id}" aria-label="Next lesson options" aria-expanded="${menu==='n'+nx.id}">⋮</button>${menu==='n'+nx.id?`<div class="acts menu">${btn('edit',nx.id,'Edit')}${btn('cancel',nx.id,'Cancel')}${btn('resch',nx.id,'Reschedule')}${del(nx.id)}</div>`:''}</div>`;
+    }
+    h+='<p class="note nomatch" hidden>No lessons match.</p>';
+    h+=section('up','Coming up',up.length,byDay(up.filter(l=>l!==nx))||'<p class="note">No other lessons scheduled.</p>');
+    if(old.length)h+=section('past','Past lessons',old.length,archived(old));
+  }else if(tab==='Driving'){
+    const drives=all('drive').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+    const n=drives.filter(l=>l.status==='done').length,sp=drives.filter(l=>l.paid).reduce((t,l)=>t+Number(l.price),0);
+    h=(S.bar?`<div class="tile"><b>${n} / ${+S.goal} lessons</b><div class="track"><i style="display:block;height:100%;width:${Math.min(100,n/(S.goal||1)*100)}%;background:var(--pen)"></i></div>Total paid: ${money(sp)}</div>`:'')+(S.phone?`<a class="wa" href="tel:${esc(S.phone.replace(/[^\d+]/g,''))}">Call instructor</a>`:'')+'<h2>Coming up</h2>'+(byDay(drives.filter(l=>l.status==='scheduled'))||'<p class="note">No driving lessons scheduled.</p>')+'<h2>Past lessons</h2>'+(archived(drives.filter(l=>l.status!=='scheduled').reverse())||'<p class="note">None yet.</p>');
+  }else if(tab==='Settings'){
+    h=settingsHtml();
+  }else if(tab==='Statistics'){
+    h=statsHtml(lessons,students,owed);
+  }else if(tab==='Students'){
+    h=students.map(s=>`<div class="row" style="border-left:6px solid ${colorOf(s.id)}">${avatar(s.name,s.id)}<div><b dir="auto">${esc(s.name)}</b><small>${[s.subject,s.contact].filter(Boolean).map(v=>`<span dir="auto">${esc(v)}</span> · `).join('')}${money(s.rate)} per lesson</small></div><div class="acts">${wa(s.id)}${btn('edit',s.id,'Edit')}${del(s.id)}</div></div>`).join('');
+  }else{
+    const month=iso(new Date()).slice(0,7);
+    const got=lessons.filter(l=>l.paid&&!l.cleared&&billable(l)&&l.date.startsWith(month)).reduce((s,l)=>s+Number(l.price),0);
+    h=`<div class="row"><div>Paid for this month’s lessons<br><b>${money(got)}</b></div>${got?`<div class="acts">${btn('reset','month',armed==='month'?'Confirm: set to zero':'Reset to zero')}</div>`:''}</div><h2>Who owes you</h2>`+(students.filter(s=>owed(s.id)).map(s=>`<div class="row"><b dir="auto">${esc(s.name)}</b><div class="acts"><span class="owe">${money(owed(s.id))}</span>${btn('settle',s.id,'Mark all paid')}</div></div>`).join('')||'<p class="note">Nobody owes you anything.</p>');
+    h+=paidHtml(students,lessons);
+  }
+  if(!form&&['Statistics','Students','Payments'].includes(tab))h=`<div class="seg">${[['Statistics','Overview'],['Students','Students'],['Payments','Payments']].map(([k,t])=>`<button data-a="tab" data-id="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>`+h;
+  let bar='';
+  if(!form&&tab!=='Settings'){
+    const one=tab==='Students'?'student':tab==='Driving'?'drive':students.length?'':'student';
+    if(plus&&!one)bar+=`<div class="sheet">${btn('new','lesson','Add lesson')}${btn('new','drive','Add driving lesson')}${btn('new','student','Add student')}</div>`;
+    bar=`<button class="add" data-a="${one?'new':'plus'}" data-id="${one}" aria-label="Add">+</button>`+bar;
+  }
+  bar+=`<button data-a="msg" aria-label="Schedule message" title="Schedule message"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button><button data-a="more" aria-label="More" aria-expanded="${more}">⋮</button>`;
+  if(more)bar+=`<div class="sheet"><button data-a="eye">${blur??S.blur?'Show amounts':'Hide amounts'}</button><button data-a="tab" data-id="Settings">Settings</button></div>`;
+  $('#bar').innerHTML=bar;
+  $('#view').innerHTML=h;
+  if(tab==='Schedule'&&!form)search();
+  drawer();motion(was);
+  if(landed)window.native?.sync(plan());
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const {a,id}=b.dataset,x=items[id];
+  if(a!=='del'&&a!=='reset')armed='';
+  if(a!=='plus')plus=false;
+  if(a!=='more')more=false;
+  if(a!=='fmenu')fopen=false;
+  if(a==='fmenu')fopen=!fopen;
+  if(a==='clear')q='';
+  if(a==='day')daySel=daySel===id?'':id;
+  if(a==='tab')daySel=offer='';
+  if(a==='nooffer')offer='';
+  if(a==='resch')form={...x,resched:true};
+  if(a==='addfor'){form=id==='teacher'?{kind:'drive'}:{kind:'lesson',student:id};who=''}
+  if(a==='ok'){$('#alert').hidden=true;return}
+  if(a==='test'){if(window.native){window.native.test().then(()=>toast('Test arrives in 10 seconds'));return}if(!remindNow('Test reminder from Slate'))toast('Shown in the app only');return}
+  if(a==='drawer'){who=id;drawer();anim($('#drawer'),[{transform:'translateY(100%)'},{transform:'none'}],260);return}
+  if(a==='shut'){who='';return drawer()}
+  if(a==='msg')toast('Messages are coming soon');
+  if(a==='more')more=!more;
+  if(a==='plus')plus=!plus;
+  if(a==='menu')menu=menu===id?'':id;
+  else if(a!=='del')menu='';
+  if(a==='cal'){render();return addCal([x])}
+  if(a==='open')open=open===id?'':id;
+  if(a==='reset'){
+    if(armed===id){armed='';all('lesson').filter(l=>(id==='month'?l.date.startsWith(iso(new Date()).slice(0,7)):l.student===id)&&billable(l)&&l.paid).forEach(l=>save({...l,cleared:true}));return render()}
+    armed=id;
+  }
+  if(a==='json'||a==='csv')return exportData(a);
+  if(a==='nores')pending=null;
+  if(a==='restore'){const l=pending;pending=null;return replaceAll(l).then(()=>toast('Restored'))}
+  if(a==='wipe'){if($('#rs').value!=='RESET')return toast('Type RESET first');return replaceAll([]).then(()=>toast('All data deleted'))}
+  if(a==='back'){tab=prev;return render()}
+  if(a==='preset'){const f=b.closest('form');[f.mins.value,f.price.value]=id.split('|');return}
+  if(a==='eye'){blur=!(blur??S.blur);return render()}
+  if(a==='ics')return addCal([...all('lesson'),...all('drive')].filter(l=>l.status==='scheduled'&&l.date>=iso(new Date())));
+  if(a==='tab'&&id==='Settings'&&tab!=='Settings')prev=tab;
+  if(a==='tab'){tab=id;form=null;scrollTo(0,0)}
+  else if(a==='new')form={kind:id};
+  else if(a==='close')form=null;
+  else if(a==='edit')form={...x};
+  else if(a==='done')return finish(b,x);
+  else if(a==='filter')filt=id;
+  else if(a==='undo'){$('#toast').hidden=true;undo?.forEach(save);undo=null;return}
+  else if(a==='cancel')return save({...x,status:'cancelled'});
+  else if(a==='paid')return flash={id,t:Date.now(),paid:!x.paid},act([{...x,paid:!x.paid,cleared:false,method:!x.paid&&x.kind==='lesson'?S.method:''}],x.paid?'Marked unpaid':'Marked paid');
+  else if(a==='settle')return act(unpaid(id).map(l=>({...l,paid:true,method:S.method})),'Marked all paid');
+  else if(a==='del'){if(armed===id||(!S.confirmDel&&x.kind!=='student')){armed='';return remove(id)}armed=id}
+  render();
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(e.target)),f=form;
+  if(f.resched){
+    const n={...f,...d},msg=S.warn?clash({...n,repeat:1},f):'',key=d.date+d.time;
+    if(msg&&f.ok!==key){form={...n,ok:key,warn:msg};return render()}
+    delete n.resched;delete n.ok;delete n.warn;form=null;offer=n.id;return save(n);
+  }
+  if(f.kind==='drive'){d.tags=new FormData(e.target).getAll('tag');delete d.tag}
+  if(f.kind!=='student'){
+    const msg=S.warn?clash(d,f):'',key=JSON.stringify(d);
+    if(msg&&f.ok!==key){form={...f,...d,ok:key,warn:msg};return render()}
+    delete f.ok;delete f.warn;
+  }
+  form=null;
+  if(f.kind==='student')return save({...f,...d,id:f.id||uid()});
+  if(d.price==='')d.price=items[d.student].rate;
+  const n=Number(d.repeat)||1;delete d.repeat;
+  for(let i=0;i<n;i++){
+    const day=new Date(d.date+'T12:00');day.setDate(day.getDate()+7*i);
+    save({status:'scheduled',paid:false,...f,...d,date:iso(day),id:f.id||uid()});
+  }
+});
+(async()=>{
+  window.claude?.use('downloads').then(d=>{dl=d;if(d&&!form)render()}).catch(()=>{});
+  try{
+    const d=await window.claude?.use('db'),u=await window.claude?.use('user');
+    const me=d&&u?await u.id():null;
+    if(me){
+      db=d;base='data/users/'+me+'/';
+      db.collection('data/users/'+me).onSnapshot(s=>{
+        const next=Object.fromEntries(s.docs.map(x=>[x.data().id,{...x.data()}])),sig=o=>JSON.stringify(Object.keys(o).sort().map(k=>Object.entries(o[k]).sort()));
+        if(landed&&sig(next)===sig(items))return;
+        items=next;
+        say('');
+        if(!landed){landed=true;tab=items.settings?.landing||tab}
+        if(!form)render();
+      },()=>say('Couldn’t load your lessons. Reload the page to try again.'));
+      return;
+    }
+  }catch(e){}
+  say('Saving isn’t available in this view, so changes will be lost when you close it.');render();
+})();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
