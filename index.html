@@ -181,18 +181,64 @@ main{padding-bottom:calc(10rem + env(safe-area-inset-bottom,0px))}
 <div id="alert" role="alert" hidden><span></span><button data-a="ok">OK</button></div>
 <div id="toast" role="status" hidden><span></span><button data-a="undo">Undo</button></div>
 </main>
+<script src="https://www.gstatic.com/firebasejs/12.0.0/firebase-app-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/12.0.0/firebase-auth-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore-compat.js" crossorigin="anonymous"></script>
 <script>
 (()=>{
-const C=window.Capacitor;if(!C?.isNativePlatform?.())return;
-const {Preferences:P,LocalNotifications:N,Filesystem:F,Share:Sh}=C.Plugins;
-let data=null;
-const load=async()=>data??=JSON.parse((await P.get({key:'slate'})).value||'{}');
-let queue=Promise.resolve();
-const write=f=>queue=queue.catch(()=>{}).then(async()=>{await load();f();await P.set({key:'slate',value:JSON.stringify(data)})});
-const db={doc:p=>{const id=p.split('/').pop();return{set:x=>write(()=>data[id]=x),delete:()=>write(()=>delete data[id])}},
-  collection:()=>({onSnapshot:(ok,fail)=>load().then(d=>ok({docs:Object.values(d).map(v=>({data:()=>v}))}),fail)})};
-const downloads={save:async({filename,data})=>{const {uri}=await F.writeFile({path:filename,data,directory:'CACHE',encoding:'utf8'});await Sh.share({files:[uri]})}};
-window.claude={use:async n=>({db,user:{id:async()=>'me'},downloads})[n]};
+const C=window.Capacitor,isApp=!!C?.isNativePlatform?.();
+const gate=(msg,button=true)=>{
+  let g=document.getElementById('login');
+  if(!g){g=document.createElement('div');g.id='login';g.style.cssText='position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-content:center;gap:1rem;text-align:center;padding:2rem';document.body.append(g)}
+  g.innerHTML='<h1>Slate</h1><p></p>'+(button?'<button class="go">Sign in with Google</button>':'');
+  g.querySelector('p').textContent=msg;
+  if(button)g.querySelector('button').onclick=signIn;
+};
+if(!window.firebase?.firestore){gate('Couldn’t reach Google. Check your connection and reopen Slate.',false);return}
+firebase.initializeApp({apiKey:'AIzaSyCPcWV6mAjJpCJmFftmcB5grNhoqNZsW18',authDomain:'slate-ceb1e.firebaseapp.com',projectId:'slate-ceb1e',storageBucket:'slate-ceb1e.firebasestorage.app',messagingSenderId:'486884873255',appId:'1:486884873255:web:e1898dac20928dd0ff6a02'});
+const auth=firebase.auth(),fs=firebase.firestore();
+fs.settings({ignoreUndefinedProperties:true,merge:true});
+fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+async function signIn(){
+  try{
+    const G=firebase.auth.GoogleAuthProvider;
+    if(isApp){const r=await C.Plugins.FirebaseAuthentication.signInWithGoogle();await auth.signInWithCredential(G.credential(r.credential.idToken))}
+    else await auth.signInWithPopup(new G());
+  }catch(e){gate('Sign-in failed: '+(e.message||e.code))}
+}
+let uid;
+const items=()=>fs.collection('users/'+uid+'/items');
+async function migrate(){
+  if(!isApp)return;
+  const P=C.Plugins.Preferences;
+  if((await P.get({key:'migrated'})).value)return;
+  const local=Object.values(JSON.parse((await P.get({key:'slate'})).value||'{}'));
+  try{
+    if(local.length&&(await items().get({source:'server'})).empty){
+      const b=fs.batch();local.slice(0,450).forEach(x=>b.set(items().doc(x.id),x));await b.commit();
+      for(let i=450;i<local.length;i++)await items().doc(local[i].id).set(local[i]);
+    }else if(!local.length)await items().limit(1).get({source:'server'});
+    await P.set({key:'migrated',value:'1'});
+  }catch(e){console.error(e);if(local.length){gate('Couldn’t upload your lessons yet. Connect to the internet and reopen Slate.',false);await new Promise(()=>{})}}
+}
+const ready=new Promise(done=>auth.onAuthStateChanged(async u=>{
+  if(!u){gate('Sign in to sync your lessons.');return}
+  uid=u.uid;gate('Loading…',false);await migrate();document.getElementById('login')?.remove();done(uid);
+}));
+const failed=e=>{console.error(e);const t=document.querySelector('#note');if(t)t.textContent='A change didn’t sync. Check your connection or account.'};
+const db={
+  doc:p=>{const r=items().doc(p.split('/').pop());return{set:async x=>{r.set(x).catch(failed)},delete:async()=>{r.delete().catch(failed)}}},
+  collection:()=>({onSnapshot:(ok,fail)=>items().onSnapshot(ok,async e=>{
+    if(e.code==='permission-denied'){await auth.signOut();gate('That Google account isn’t allowed. Sign in with your own.')}else fail(e)})})
+};
+const downloads={save:async({filename,data})=>{
+  if(isApp){const {Filesystem:F,Share:S}=C.Plugins;const {uri}=await F.writeFile({path:filename,data,directory:'CACHE',encoding:'utf8'});return S.share({files:[uri]})}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}};
+window.claude={use:async n=>({db,user:{id:()=>ready},downloads})[n]};
+window.cloud={email:()=>auth.currentUser?.email||'',out:async()=>{await auth.signOut();if(isApp)await C.Plugins.FirebaseAuthentication.signOut().catch(()=>{});location.reload()}};
+if(!isApp)return;
+const N=C.Plugins.LocalNotifications;
 const num=k=>[...k].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7)&0x7fffffff;
 let last='',timer;
 window.native={
@@ -261,8 +307,9 @@ function settingsHtml(){
   +card('Reminders',row('remindOn','Reminders','checkbox',window.native?'Works when Slate is closed':'Only while Slate is open')+row('r1','First reminder','','',LEADS)+row('r2','Second reminder','','',LEADS)+row('nudge','After-lesson nudge','checkbox','15 minutes after it ends')+`<small>Phone notifications: ${window.native?window.native.state:window.Notification?.permission==='granted'?'allowed':window.Notification?.permission==='denied'?'blocked':'not available or not yet allowed'}</small><button data-a="test">Test reminder</button>`)
   +card('Preferences',row('confirmDel','Confirm before deleting a lesson','checkbox')+row('undo','Undo after Done or Paid','checkbox')+row('badge','Highlight unpaid lessons','checkbox')+row('archive','Archive past lessons after','','',[['0','Never'],['30','30 days'],['60','60 days'],['90','90 days']])+row('remind','Calendar reminder','','Used in new calendar files',[['none','None'],['30','30 min'],['60','1 hour'],['both','1 hour and 30 min'],['1440','1 day']]))
   +card('Data and backup',(dl?'<button data-a="json">Export backup (JSON)</button><button data-a="csv">Export lessons (CSV)</button><button data-a="ics">Export upcoming to calendar (.ics)</button>':'<small>Export isn’t available in this view.</small>')+'<label>Restore from backup<input type="file" id="imp" accept=".json,application/json"></label>'+(pending?`<p>Backup has ${['student','lesson','drive'].map(k=>pending.filter(x=>x.kind===k).length+' '+k+'s').join(', ')}. Restoring replaces everything here.</p><button data-a="restore">Replace my data</button><button data-a="nores">Cancel</button>`:''))
+  +card('Account','<button data-a="signout">Sign out</button>')
   +card('Danger zone','<label>Type RESET to delete everything<input id="rs" autocomplete="off"></label><button class="danger" data-a="wipe">Reset all data</button>')
-  +`<p class="note">Slate 3.0 · ${db?window.native?'Stored on this phone':'Saved to your Claude account':'Not saved in this view'}</p>`;
+  +`<p class="note">Slate 3.0 · ${db?'Synced as '+esc(window.cloud?.email()):'Not saved in this view'}</p>`;
 }
 async function replaceAll(list){
   const keep=new Set(list.map(x=>x.id));
@@ -625,6 +672,7 @@ document.addEventListener('click',e=>{
   if(a!=='more')more=false;
   if(a!=='fmenu')fopen=false;
   if(a==='fmenu')fopen=!fopen;
+  if(a==='signout')return window.cloud?.out();
   if(a==='clear')q='';
   if(a==='day')daySel=daySel===id?'':id;
   if(a==='tab')daySel=offer='';
